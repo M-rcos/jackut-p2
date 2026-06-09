@@ -1,13 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="Encoding">
-    <file url="file://$PROJECT_DIR$/tests/us1_1.txt" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/tests/us1_2.txt" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/tests/us2_1.txt" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/tests/us2_2.txt" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/tests/us3_1.txt" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/tests/us3_2.txt" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/tests/us4_1.txt" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/tests/us4_2.txt" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/Main.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/Facade.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/exceptions/AtributoNaoPreenchidoException.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/exceptions/UsuarioNaoPodeAdicionarASiMesmoException.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/exceptions/UsuarioNaoPodeEnviarRecadoParaSiMesmoException.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/exceptions/ContaJaExisteException.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/exceptions/UsuarioJaAmigoAguardandoException.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/exceptions/LoginInvalidoException.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/exceptions/LoginOuSenhaInvalidosException.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/exceptions/NaoHaRecadosException.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/exceptions/SenhaInvalidaException.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/exceptions/UsuarioJaAmigoException.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/exceptions/UsuarioNaoCadastradoException.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/models/Perfil.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/models/Recado.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/models/Usuario.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/src/br/ufal/ic/p2/jackut/models/Sessao.java" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/tests/us1_1.txt" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/tests/us1_2.txt" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/tests/us2_1.txt" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/tests/us2_2.txt" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/tests/us3_1.txt" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/tests/us3_2.txt" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/tests/us4_1.txt" charset="ISO-8859-1" />
+    <file url="file://$PROJECT_DIR$/tests/us4_2.txt" charset="ISO-8859-1" />
+    <file url="PROJECT" charset="ISO-8859-1" />
   </component>
 </project>
