@@ -10,7 +10,7 @@ import br.ufal.ic.p2.jackut.service.UsuarioService;
 
 /**
  * Fachada do sistema Jackut.
- * Ponto de entrada único para o EasyAccept; delega toda a lógica aos serviços.
+ * Ponto de entrada unico para o EasyAccept.
  */
 public class Facade {
 
@@ -35,23 +35,19 @@ public class Facade {
     }
 
     // -------------------------------------------------------------------------
-    // Controle do sistema
+    // US01 — Sistema e Autenticacao
     // -------------------------------------------------------------------------
 
     public void zerarSistema() {
         usuarioService.limpar();
-        recadoService.limpar();
-        sessaoService.limpar();
+        // recadoService.limpar();
+        inicializar();
     }
 
     public void encerrarSistema() {
         usuarioService.salvar();
         recadoService.salvar();
     }
-
-    // -------------------------------------------------------------------------
-    // US1 — Criação de conta
-    // -------------------------------------------------------------------------
 
     public void criarUsuario(String login, String senha, String nome) {
         usuarioService.criarUsuario(login, senha, nome);
@@ -66,7 +62,7 @@ public class Facade {
     }
 
     // -------------------------------------------------------------------------
-    // US2 — Edição de perfil
+    // US02 — Edicao de perfil
     // -------------------------------------------------------------------------
 
     public void editarPerfil(String sessaoId, String atributo, String valor) {
@@ -74,9 +70,7 @@ public class Facade {
         usuarioService.editarPerfil(usuario, atributo, valor);
     }
 
-    // -------------------------------------------------------------------------
-    // US3 — Amigos
-    // -------------------------------------------------------------------------
+    // US03 — Amigos
 
     public void adicionarAmigo(String sessaoId, String loginAmigo) {
         Usuario solicitante = sessaoService.getUsuarioDaSessao(sessaoId);
@@ -91,9 +85,7 @@ public class Facade {
         return amizadeService.getAmigos(login);
     }
 
-    // -------------------------------------------------------------------------
-    // US4 — Recados
-    // -------------------------------------------------------------------------
+    // US04 — Recados
 
     public void enviarRecado(String sessaoId, String destinatario, String recado) {
         Usuario remetente = sessaoService.getUsuarioDaSessao(sessaoId);

@@ -1,14 +1,13 @@
 package br.ufal.ic.p2.jackut.persistence;
 
 import br.ufal.ic.p2.jackut.model.Recado;
-
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Repositório de recados.
- * Mantém a fila de recados de todos os usuários em ordem de chegada.
+ * Repositorio de recados.
+ * Mantem a fila de recados de todos os usuarios em ordem de chegada.
  */
 public class RecadoRepositorio extends Repositorio<Recado> {
 
@@ -20,9 +19,9 @@ public class RecadoRepositorio extends Repositorio<Recado> {
     @Override
     protected Recado deserializar(Map<String, Object> dados) {
         return new Recado(
-            JsonUtil.getString(dados, "remetente"),
-            JsonUtil.getString(dados, "destinatario"),
-            JsonUtil.getString(dados, "texto")
+                JsonUtil.getString(dados, "remetente"),
+                JsonUtil.getString(dados, "destinatario"),
+                JsonUtil.getString(dados, "texto")
         );
     }
 
@@ -41,7 +40,7 @@ public class RecadoRepositorio extends Repositorio<Recado> {
     }
 
     /**
-     * Retorna e remove o primeiro recado do destinatário, ou null se não houver.
+     * Retorna e remove o primeiro recado do destinatario, ou null se nao houver.
      */
     public Recado lerProximo(String loginDestinatario) {
         List<Recado> cache = getCache();

@@ -6,18 +6,15 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Utilitário de leitura e escrita de JSON sem dependências externas.
+ * Utilitario de leitura e escrita de JSON sem dependencias externas.
  * Suporta objetos com valores String e arrays de String.
  */
 public final class JsonUtil {
 
     private JsonUtil() {}
 
-    // API pública
-
     /**
-     * Lê um arquivo JSON de array e retorna lista de mapas.
-     * Valores escalares são strings; arrays chegam como strings brutas "[...]".
+     * Le um arquivo JSON de array e retorna lista de mapas.
      */
     public static List<Map<String, Object>> carregarLista(String caminho) {
         String conteudo = lerArquivo(caminho);
@@ -31,8 +28,6 @@ public final class JsonUtil {
 
     /**
      * Salva uma lista de mapas como array JSON.
-     * Valores do tipo String são escapados com aspas.
-     * Valores que comecem com '[' são escritos como JSON bruto (arrays).
      */
     public static void salvarLista(String caminho, List<Map<String, Object>> lista) {
         StringBuilder sb = new StringBuilder("[\n");
@@ -58,19 +53,17 @@ public final class JsonUtil {
         new File(caminho).delete();
     }
 
-    // Helpers de serialização
-
-    /** Escapa uma string para JSON. Retorna "null" se null. */
+    /** Escapa uma string para JSON. */
     public static String escString(String s) {
         if (s == null) return "null";
         return "\"" + s.replace("\\", "\\\\")
-                       .replace("\"", "\\\"")
-                       .replace("\n", "\\n")
-                       .replace("\r", "\\r")
-                       .replace("\t", "\\t") + "\"";
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r")
+                .replace("\t", "\\t") + "\"";
     }
 
-    /** Serializa uma lista de strings como array JSON, ex: ["a","b"]. */
+    /** Serializa uma lista de strings como array JSON. */
     public static String escArray(List<String> lista) {
         if (lista == null || lista.isEmpty()) return "[]";
         StringBuilder sb = new StringBuilder("[");
@@ -85,12 +78,9 @@ public final class JsonUtil {
     private static String serializarValor(Object valor) {
         if (valor == null) return "null";
         String s = valor.toString();
-        // Arrays JSON brutos começam com '['
         if (s.startsWith("[")) return s;
         return escString(s);
     }
-
-    // Helpers de desserialização
 
     public static String getString(Map<String, Object> m, String chave) {
         Object v = m.get(chave);
@@ -99,7 +89,7 @@ public final class JsonUtil {
     }
 
     /**
-     * Obtém um array JSON do mapa e converte em List&lt;String&gt;.
+     * Obtem um array JSON do mapa e converte em List.
      */
     public static List<String> getStringList(Map<String, Object> m, String chave) {
         Object v = m.get(chave);
@@ -109,8 +99,6 @@ public final class JsonUtil {
         return parseStringArray(raw);
     }
 
-    // I/O de arquivo
-
     private static String lerArquivo(String caminho) {
         try {
             File f = new File(caminho);
@@ -118,6 +106,17 @@ public final class JsonUtil {
             return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
         } catch (IOException e) {
             return null;
+        }
+    }
+
+    private static void escribirArquivo(String caminho, String conteudo) {
+        // Mapeado como estava no seu arquivo original para nao quebrar chamadas internas
+        try {
+            File f = new File(caminho);
+            if (f.getParentFile() != null) f.getParentFile().mkdirs();
+            Files.write(f.toPath(), conteudo.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new RuntimeException("Falha ao escrever arquivo: " + caminho, e);
         }
     }
 
@@ -130,8 +129,6 @@ public final class JsonUtil {
             throw new RuntimeException("Falha ao escrever arquivo: " + caminho, e);
         }
     }
-
-    // Parser JSON interno
 
     private static List<Map<String, Object>> parseArray(String json) {
         List<Map<String, Object>> resultado = new ArrayList<>();
@@ -205,7 +202,6 @@ public final class JsonUtil {
             return s;
         }
         if (c == '[') {
-            // Array: captura bruto para deserialização posterior
             int prof = 0, inicio = i;
             while (i < json.length()) {
                 char ch = json.charAt(i);
@@ -214,7 +210,6 @@ public final class JsonUtil {
                 i++;
             }
         }
-        // número, booleano ou null
         StringBuilder sb = new StringBuilder();
         while (i < json.length() && ",}]\n\r ".indexOf(json.charAt(i)) < 0) sb.append(json.charAt(i++));
         fimOut[0] = i;

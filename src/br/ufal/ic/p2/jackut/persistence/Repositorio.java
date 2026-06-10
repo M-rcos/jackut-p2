@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Repositório genérico com cache em memória.
- * Centraliza o padrão carregar/modificar/salvar.
+ * Repositorio generico com cache em memoria.
+ * Centraliza o padrao carregar/modificar/salvar.
  *
  * @param <T> tipo da entidade gerenciada.
  */
