@@ -6,28 +6,61 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Utilitario de leitura e escrita de JSON sem dependencias externas.
- * Suporta objetos com valores String e arrays de String.
+ * Utilitário de leitura e escrita de JSON sem dependências externas.
+ *
+ * <p>Implementa um parser recursivo descendente que suporta arrays de
+ * objetos com valores do tipo {@code String}, {@code boolean},
+ * {@code number} e arrays de {@code String}. Objetos aninhados
+ * arbitrários não são suportados ? essa limitação é intencional para
+ * manter o código simples e livre de dependências de terceiros.</p>
+ *
+ * <p>Falhas de I/O lançam {@link PersistenciaException} com a causa
+ * original encadeada, em vez de {@code RuntimeException} genérica ou
+ * capturas amplas de {@code Exception}.</p>
+ *
+ * <p>Esta classe é não-instanciável; todos os membros são estáticos.</p>
  */
 public final class JsonUtil {
 
     private JsonUtil() {}
 
+    // -------------------------------------------------------------------------
+    // API pública ? leitura e escrita
+    // -------------------------------------------------------------------------
+
     /**
-     * Le um arquivo JSON de array e retorna lista de mapas.
+     * Lê um arquivo JSON contendo um array de objetos e retorna
+     * uma lista de mapas, um mapa por objeto.
+     *
+     * <p>Retorna lista vazia se o arquivo não existir.
+     * Lança {@link PersistenciaException} se o arquivo existir mas
+     * não puder ser lido ou estiver malformado.</p>
+     *
+     * @param  caminho caminho relativo do arquivo JSON.
+     * @return lista de mapas representando os objetos lidos.
+     * @throws PersistenciaException se a leitura ou o parse falharem.
      */
     public static List<Map<String, Object>> carregarLista(String caminho) {
         String conteudo = lerArquivo(caminho);
         if (conteudo == null || conteudo.trim().isEmpty()) return new ArrayList<>();
         try {
             return parseArray(conteudo.trim());
-        } catch (Exception e) {
-            return new ArrayList<>();
+        } catch (RuntimeException e) {
+            throw new PersistenciaException("Conteúdo JSON malformado em: " + caminho, e);
         }
     }
 
     /**
-     * Salva uma lista de mapas como array JSON.
+     * Salva uma lista de mapas como array JSON no arquivo especificado.
+     * Cria os diretórios intermediários se necessário.
+     *
+     * <p>Valores cujo {@code toString()} começa com {@code '['} são
+     * escritos como JSON bruto (arrays); os demais são escritos como
+     * strings JSON escapadas.</p>
+     *
+     * @param caminho caminho relativo do arquivo de destino.
+     * @param lista   lista de mapas a serializar.
+     * @throws PersistenciaException se a escrita em disco falhar.
      */
     public static void salvarLista(String caminho, List<Map<String, Object>> lista) {
         StringBuilder sb = new StringBuilder("[\n");
@@ -36,9 +69,7 @@ public final class JsonUtil {
             List<Map.Entry<String, Object>> entries = new ArrayList<>(lista.get(i).entrySet());
             for (int j = 0; j < entries.size(); j++) {
                 Map.Entry<String, Object> e = entries.get(j);
-                String chave = escString(e.getKey());
-                String valor = serializarValor(e.getValue());
-                sb.append(chave).append(": ").append(valor);
+                sb.append(escString(e.getKey())).append(": ").append(serializarValor(e.getValue()));
                 if (j < entries.size() - 1) sb.append(", ");
             }
             sb.append("}");
@@ -49,21 +80,43 @@ public final class JsonUtil {
         escreverArquivo(caminho, sb.toString());
     }
 
+    /**
+     * Apaga o arquivo no caminho especificado, se existir.
+     * Operação silenciosa caso o arquivo não exista.
+     *
+     * @param caminho caminho relativo do arquivo a apagar.
+     */
     public static void deletarArquivo(String caminho) {
         new File(caminho).delete();
     }
 
-    /** Escapa uma string para JSON. */
+    // -------------------------------------------------------------------------
+    // API pública ? serialização
+    // -------------------------------------------------------------------------
+
+    /**
+     * Escapa uma string para uso como valor JSON com aspas duplas.
+     * Retorna {@code "null"} (literal JSON) se o valor for {@code null}.
+     *
+     * @param  s string a escapar.
+     * @return representação JSON da string, incluindo as aspas.
+     */
     public static String escString(String s) {
         if (s == null) return "null";
         return "\"" + s.replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r")
-                .replace("\t", "\\t") + "\"";
+                       .replace("\"", "\\\"")
+                       .replace("\n", "\\n")
+                       .replace("\r", "\\r")
+                       .replace("\t", "\\t") + "\"";
     }
 
-    /** Serializa uma lista de strings como array JSON. */
+    /**
+     * Serializa uma lista de strings como array JSON.
+     * Exemplo de saída: {@code ["a", "b", "c"]}
+     *
+     * @param  lista lista a serializar; {@code null} ou vazia produz {@code []}.
+     * @return representação JSON do array.
+     */
     public static String escArray(List<String> lista) {
         if (lista == null || lista.isEmpty()) return "[]";
         StringBuilder sb = new StringBuilder("[");
@@ -75,13 +128,17 @@ public final class JsonUtil {
         return sb.toString();
     }
 
-    private static String serializarValor(Object valor) {
-        if (valor == null) return "null";
-        String s = valor.toString();
-        if (s.startsWith("[")) return s;
-        return escString(s);
-    }
+    // -------------------------------------------------------------------------
+    // API pública ? desserialização
+    // -------------------------------------------------------------------------
 
+    /**
+     * Obtém o valor de uma chave do mapa como {@code String}.
+     *
+     * @param  m     mapa de dados.
+     * @param  chave chave desejada.
+     * @return valor como string, ou {@code null} se ausente ou igual a {@code "null"}.
+     */
     public static String getString(Map<String, Object> m, String chave) {
         Object v = m.get(chave);
         if (v == null || "null".equals(v.toString())) return null;
@@ -89,7 +146,12 @@ public final class JsonUtil {
     }
 
     /**
-     * Obtem um array JSON do mapa e converte em List.
+     * Obtém um campo de array JSON do mapa e o converte em {@code List<String>}.
+     * Retorna lista vazia se a chave não existir ou o array estiver vazio.
+     *
+     * @param  m     mapa de dados.
+     * @param  chave chave do campo de array.
+     * @return lista de strings desserializada.
      */
     public static List<String> getStringList(Map<String, Object> m, String chave) {
         Object v = m.get(chave);
@@ -99,24 +161,17 @@ public final class JsonUtil {
         return parseStringArray(raw);
     }
 
+    // -------------------------------------------------------------------------
+    // I/O interno ? exceções específicas de IOException
+    // -------------------------------------------------------------------------
+
     private static String lerArquivo(String caminho) {
+        File f = new File(caminho);
+        if (!f.exists()) return null;
         try {
-            File f = new File(caminho);
-            if (!f.exists()) return null;
             return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            return null;
-        }
-    }
-
-    private static void escribirArquivo(String caminho, String conteudo) {
-        // Mapeado como estava no seu arquivo original para nao quebrar chamadas internas
-        try {
-            File f = new File(caminho);
-            if (f.getParentFile() != null) f.getParentFile().mkdirs();
-            Files.write(f.toPath(), conteudo.getBytes(StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            throw new RuntimeException("Falha ao escrever arquivo: " + caminho, e);
+            throw new PersistenciaException("Falha ao ler arquivo: " + caminho, e);
         }
     }
 
@@ -126,8 +181,18 @@ public final class JsonUtil {
             if (f.getParentFile() != null) f.getParentFile().mkdirs();
             Files.write(f.toPath(), conteudo.getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
-            throw new RuntimeException("Falha ao escrever arquivo: " + caminho, e);
+            throw new PersistenciaException("Falha ao escrever arquivo: " + caminho, e);
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // Parser JSON interno
+    // -------------------------------------------------------------------------
+
+    private static String serializarValor(Object valor) {
+        if (valor == null) return "null";
+        String s = valor.toString();
+        return s.startsWith("[") ? s : escString(s);
     }
 
     private static List<Map<String, Object>> parseArray(String json) {
@@ -179,7 +244,7 @@ public final class JsonUtil {
                         case 'n':  sb.append('\n'); break;
                         case 't':  sb.append('\t'); break;
                         case 'r':  sb.append('\r'); break;
-                        case '"':  sb.append('"'); break;
+                        case '"':  sb.append('"');  break;
                         case '\\': sb.append('\\'); break;
                         default:   sb.append(json.charAt(i));
                     }

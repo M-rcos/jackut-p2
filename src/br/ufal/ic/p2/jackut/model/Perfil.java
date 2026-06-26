@@ -7,20 +7,31 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Perfil de um usuÃ¡rio no Jackut.
- * Armazena atributos arbitrÃ¡rios definidos pelo prÃ³prio usuÃ¡rio.
+ * Perfil de um usuário no Jackut.
+ *
+ * <p>Armazena um conjunto aberto de atributos definidos pelo próprio
+ * usuário via {@code editarPerfil}. Não existe um conjunto fixo de
+ * campos: qualquer par chave-valor pode ser inserido.</p>
+ *
+ * <p>Usa {@link LinkedHashMap} internamente para preservar a ordem
+ * de inserção dos atributos, o que garante saída determinística
+ * ao serializar para JSON.</p>
  */
 public class Perfil {
 
     private final Map<String, String> atributos;
 
+    /** Constrói um perfil vazio. */
     public Perfil() {
         this.atributos = new LinkedHashMap<>();
     }
 
     /**
-     * Retorna o valor do atributo.
-     * @throws AtributoNaoPreenchidoException se o atributo nÃ£o estiver preenchido.
+     * Retorna o valor de um atributo do perfil.
+     *
+     * @param  atributo nome do atributo desejado.
+     * @return valor associado ao atributo.
+     * @throws AtributoNaoPreenchidoException se o atributo ainda não foi preenchido.
      */
     public String getAtributo(String atributo) {
         String valor = atributos.get(atributo);
@@ -28,11 +39,24 @@ public class Perfil {
         return valor;
     }
 
+    /**
+     * Define ou substitui o valor de um atributo do perfil.
+     *
+     * @param atributo nome do atributo a definir.
+     * @param valor    novo valor do atributo.
+     */
     public void setAtributo(String atributo, String valor) {
         atributos.put(atributo, valor);
     }
 
-    /** Retorna visÃ£o imutÃ¡vel dos atributos, para uso pela camada de persistÃªncia. */
+    /**
+     * Retorna uma visão imutável dos atributos do perfil.
+     *
+     * <p>Uso exclusivo da camada de persistência para serialização.
+     * Código de domínio deve usar {@link #getAtributo(String)}.</p>
+     *
+     * @return mapa imutável de atributos na ordem de inserção.
+     */
     public Map<String, String> getAtributos() {
         return Collections.unmodifiableMap(atributos);
     }
